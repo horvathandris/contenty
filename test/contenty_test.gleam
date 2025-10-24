@@ -119,3 +119,11 @@ pub fn parse_error__test() {
   contenty.parse(content_type)
   |> should.be_error
 }
+
+pub fn to_string__test() {
+  let assert Ok(content_type) =
+    contenty.new("text", "html", dict.from_list([#("charset", "UTF-8")]))
+
+  contenty.to_string(content_type)
+  |> should.equal("text/html; charset=UTF-8")
+}

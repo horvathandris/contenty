@@ -1,5 +1,5 @@
 name = "contenty"
-version = "1.0.0"
+version = "1.1.0"
 description = "A tiny Gleam library for parsing and inspecting HTTP Content-Type headers."
 licences = ["Apache-2.0"]
 repository = { type = "github", user = "horvathandris", repo = "contenty" }

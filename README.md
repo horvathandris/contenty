@@ -16,8 +16,11 @@ A tiny Gleam library for parsing and inspecting `HTTP Content-Type` headers.
 ## Installation
 
 ```sh
-gleam add contenty
+gleam add contenty@1
 ```
+
+## Usage
+
 ```gleam
 import contenty
 import gleam/result

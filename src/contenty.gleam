@@ -129,7 +129,7 @@ fn parse_param(param: String) -> Result(#(String, String), Nil) {
   #(
     string.trim_start(key)
       |> string.lowercase,
-    string.trim_start(value),
+    string.trim_end(value),
   )
 }
 
@@ -138,4 +138,88 @@ fn assert_not_empty(value: String) -> Result(String, ContentTypeError) {
     "" -> Error(InvalidContentType)
     _ -> Ok(value)
   }
+}
+
+/// Creates a new `ContentType` value from its components.
+///
+/// This function normalises and validates the input:
+/// - `mime_type` and `mime_subtype` are lowercased and trimmed
+/// - `params` keys are lowercased and trimmed
+/// - `params` values are trimmed (but not lowercased)
+///
+/// Returns `Error(ContentTypeError)` if either the type or subtype
+/// is empty or malformed.
+///
+/// # Examples
+///
+/// ```gleam
+/// import contenty
+/// import gleam/dict
+///
+/// let assert Ok(content_type) = contenty.new(
+///   "Text",
+///   "HTML",
+///   dict.from_list([#("Charset", "utf-8")]),
+/// )
+///
+/// contenty.mime(content_type)
+/// // "text/html"
+///
+/// contenty.params(content_type)
+/// // dict.from_list([#("charset", "utf-8")])
+/// ```
+///
+pub fn new(
+  mime_type: String,
+  mime_subtype: String,
+  params: dict.Dict(String, String),
+) -> Result(ContentType, ContentTypeError) {
+  use #(mime_type, mime_subtype) <- result.map(parse_mime(
+    mime_type <> "/" <> mime_subtype,
+  ))
+  let params =
+    dict.to_list(params)
+    |> list.map(fn(entry) {
+      let key = string.trim_start(entry.0) |> string.lowercase
+      let value = string.trim_end(entry.1)
+      #(key, value)
+    })
+    |> dict.from_list
+  ContentType(mime_type:, mime_subtype:, params:)
+}
+
+/// Converts a `ContentType` back to its string form.
+///
+/// Produces a canonicalised header string in the form:
+///
+/// ```text
+/// type/subtype; key=value; key2=value2
+/// ```
+///
+/// Parameters are joined with `;` and appear in insertion order.
+///
+/// # Examples
+///
+/// ```gleam
+/// import contenty
+/// import gleam/dict
+///
+/// let assert Ok(content_type) = contenty.new(
+///   "text",
+///   "html",
+///   dict.from_list([#("charset", "utf-8")]),
+/// )
+///
+/// contenty.to_string(content_type)
+/// // "text/html; charset=utf-8"
+/// ```
+///
+pub fn to_string(content_type: ContentType) -> String {
+  mime(content_type) <> ";" <> params_to_string(content_type.params)
+}
+
+fn params_to_string(params: dict.Dict(String, String)) -> String {
+  dict.to_list(params)
+  |> list.map(fn(entry) { " " <> entry.0 <> "=" <> entry.1 })
+  |> string.join(";")
 }
