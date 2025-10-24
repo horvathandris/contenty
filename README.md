@@ -1,4 +1,4 @@
-# contenty
+# 🧾 contenty
 
 [![Package Version](https://img.shields.io/hexpm/v/contenty)](https://hex.pm/packages/contenty)
 [![Hex Docs](https://img.shields.io/badge/hex-docs-ffaff3)](https://hexdocs.pm/contenty/)
